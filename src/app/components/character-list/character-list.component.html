@@ -1,0 +1,197 @@
+<section class="hud-header">
+  <div class="hud-title-block">
+    <span class="hud-kicker">SISTEMA DE RASTREO // DRAGON BALL API</span>
+    <h1>Directorio Táctico de <span>Guerreros</span></h1>
+  </div>
+  <div class="hud-status-chip">
+    <span class="pulse-dot" [class.offline]="!pwa.isOnline()"></span>
+    <span>{{ pwa.isOnline() ? 'CONEXIÓN ACTIVA' : 'CACHÉ OFFLINE' }}</span>
+  </div>
+</section>
+
+<section class="filters-panel" aria-label="Filtros de búsqueda">
+  <div class="quick-race-strip" role="group" aria-label="Filtro rápido por raza">
+    @for (race of quickRaces; track race) {
+      <button
+        type="button"
+        class="race-chip"
+        [class.active]="selectedRace === race"
+        (click)="setQuickRace(race)"
+      >
+        {{ race === '' ? 'Todos' : race }}
+      </button>
+    }
+  </div>
+
+  <form class="filters-grid" (ngSubmit)="applyFilters()">
+    <div class="field search-field">
+      <label for="searchName">Nombre del guerrero</label>
+      <input
+        id="searchName"
+        name="searchName"
+        type="search"
+        [(ngModel)]="searchName"
+        placeholder="Ej. Goku, Vegeta, Gohan, Cell..."
+      />
+    </div>
+
+    <div class="field">
+      <label for="raceSelect">Raza</label>
+      <select id="raceSelect" name="selectedRace" [(ngModel)]="selectedRace" (change)="applyFilters()">
+        <option value="">Todas las razas</option>
+        @for (race of races; track race) {
+          <option [value]="race">{{ race }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="genderSelect">Género</label>
+      <select
+        id="genderSelect"
+        name="selectedGender"
+        [(ngModel)]="selectedGender"
+        (change)="applyFilters()"
+      >
+        <option value="">Todos</option>
+        @for (gender of genders; track gender) {
+          <option [value]="gender">{{ gender }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="affiliationSelect">Afiliación</label>
+      <select
+        id="affiliationSelect"
+        name="selectedAffiliation"
+        [(ngModel)]="selectedAffiliation"
+        (change)="applyFilters()"
+      >
+        <option value="">Todas</option>
+        @for (affiliation of affiliations; track affiliation) {
+          <option [value]="affiliation">{{ affiliation }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filter-actions">
+      <button type="submit" class="btn-primary">Rastrear</button>
+      @if (hasActiveFilters()) {
+        <button type="button" class="btn-ghost" (click)="clearFilters()">Reiniciar</button>
+      }
+    </div>
+  </form>
+</section>
+
+@if (errorMessage()) {
+  <div class="status-banner error" role="alert">
+    <div>
+      <strong>[ALERTA DE RED]</strong> {{ errorMessage() }}
+    </div>
+    <button type="button" class="btn-retry" (click)="loadCharacters()">Reintentar</button>
+  </div>
+}
+
+@if (loading()) {
+  <div class="characters-grid" aria-busy="true" aria-label="Cargando personajes">
+    @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+      <article class="character-card skeleton">
+        <div class="skeleton-image"></div>
+        <div class="skeleton-body">
+          <div class="skeleton-line title"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line short"></div>
+        </div>
+      </article>
+    }
+  </div>
+} @else if (characters().length === 0 && !errorMessage()) {
+  <div class="empty-state">
+    <h2>Sin coincidencias en el radar</h2>
+    <p>Modifica el nombre o los filtros aplicados para realizar un nuevo escaneo.</p>
+    <button type="button" class="btn-primary" (click)="clearFilters()">Mostrar todos</button>
+  </div>
+} @else {
+  @if (meta()) {
+    <div class="results-bar">
+      <span>
+        REGISTROS EN PANTALLA: <strong>{{ characters().length }}</strong> /
+        <strong>{{ meta()!.totalItems }}</strong>
+      </span>
+      @if (meta()!.totalPages > 1) {
+        <span>SECTOR {{ meta()!.currentPage }} DE {{ meta()!.totalPages }}</span>
+      }
+    </div>
+  }
+
+  <div class="characters-grid">
+    @for (character of characters(); track character.id) {
+      <article class="character-card">
+        <a [routerLink]="['/personajes', character.id]" class="card-link">
+          <div class="card-visual">
+            <span class="dossier-id">#{{ character.id.toString().padStart(3, '0') }}</span>
+            <img
+              [src]="character.image"
+              [alt]="character.name"
+              loading="lazy"
+              class="character-img"
+            />
+          </div>
+
+          <div class="card-content">
+            <div class="card-header">
+              <div class="tags-inline">
+                <span class="race-pill">{{ character.race }}</span>
+                <span class="affiliation-tag">{{ character.affiliation }}</span>
+              </div>
+              <h2>{{ character.name }}</h2>
+            </div>
+
+            <dl class="ki-stats">
+              <div>
+                <dt>KI BASE</dt>
+                <dd>{{ character.ki }}</dd>
+              </div>
+              <div>
+                <dt>KI MÁXIMO</dt>
+                <dd class="max-ki">{{ character.maxKi }}</dd>
+              </div>
+            </dl>
+
+            <div class="card-footer">
+              <span>GÉNERO: {{ character.gender }}</span>
+              <span class="cta-text">ANALIZAR →</span>
+            </div>
+          </div>
+        </a>
+      </article>
+    }
+  </div>
+
+  @if (meta() && meta()!.totalPages > 1 && !hasActiveFilters()) {
+    <nav class="pagination" aria-label="Paginación de personajes">
+      <button
+        type="button"
+        class="btn-page"
+        [disabled]="currentPage <= 1"
+        (click)="goToPage(currentPage - 1)"
+      >
+        ← Anterior
+      </button>
+
+      <div class="page-indicator">
+        PÁGINA <strong>{{ currentPage }}</strong> / <strong>{{ meta()!.totalPages }}</strong>
+      </div>
+
+      <button
+        type="button"
+        class="btn-page"
+        [disabled]="currentPage >= meta()!.totalPages"
+        (click)="goToPage(currentPage + 1)"
+      >
+        Siguiente →
+      </button>
+    </nav>
+  }
+}

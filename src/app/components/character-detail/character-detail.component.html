@@ -1,0 +1,112 @@
+<div class="detail-top-bar">
+  <a routerLink="/personajes" class="back-link">← VOLVER AL DIRECTORIO</a>
+  @if (character(); as char) {
+    <span class="dossier-code">EXPEDIENTE // #{{ char.id.toString().padStart(3, '0') }}</span>
+  }
+</div>
+
+@if (loading()) {
+  <div class="detail-loading">
+    <div class="spinner"></div>
+    <p>Escaneando nivel de Ki del guerrero...</p>
+  </div>
+} @else if (errorMessage()) {
+  <div class="detail-error" role="alert">
+    <h2>Expediente no disponible</h2>
+    <p>{{ errorMessage() }}</p>
+    <a routerLink="/personajes" class="btn-back">Regresar a Personajes</a>
+  </div>
+} @else if (character(); as char) {
+  <section class="detail-layout">
+    <div class="artwork-panel" [class.transformed]="selectedTransformation() !== null">
+      <div class="hud-corner tl"></div>
+      <div class="hud-corner tr"></div>
+      <div class="hud-corner bl"></div>
+      <div class="hud-corner br"></div>
+
+      <div class="form-badge">
+        {{ selectedTransformation() ? 'TRANSFORMACIÓN ACTIVA' : 'ESTADO BASE' }}
+      </div>
+      <img [src]="displayedImage()" [alt]="displayedName()" class="spotlight-img" />
+      <div class="scan-footer">
+        <span>OBJETIVO: {{ displayedName() }}</span>
+        <span>KI: {{ displayedKi() }}</span>
+      </div>
+    </div>
+
+    <div class="info-panel">
+      <div class="bento-module">
+        <div class="chips-row">
+          <span class="chip race">{{ char.race }}</span>
+          <span class="chip affiliation">{{ char.affiliation }}</span>
+          <span class="chip gender">{{ char.gender }}</span>
+        </div>
+
+        <h1>{{ displayedName() }}</h1>
+        @if (selectedTransformation()) {
+          <p class="base-name-note">Forma transformada de <strong>{{ char.name }}</strong></p>
+        }
+
+        <div class="stats-cards">
+          <div class="stat-box">
+            <span class="label">KI ACTUAL</span>
+            <strong class="value">{{ displayedKi() }}</strong>
+          </div>
+          <div class="stat-box">
+            <span class="label">KI MÁXIMO</span>
+            <strong class="value highlight">{{ char.maxKi }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="bento-module">
+        <h2>[01] Biografía</h2>
+        <p class="bio-text">{{ char.description }}</p>
+      </div>
+
+      @if (char.transformations && char.transformations.length > 0) {
+        <div class="bento-module">
+          <h2>[02] Matriz de Transformaciones ({{ char.transformations.length }})</h2>
+          <div class="transformations-grid">
+            <button
+              type="button"
+              class="transform-btn"
+              [class.active]="selectedTransformation() === null"
+              (click)="selectForm(null)"
+            >
+              <img [src]="char.image" [alt]="char.name" />
+              <span>Forma Base</span>
+            </button>
+
+            @for (trans of char.transformations; track trans.id) {
+              <button
+                type="button"
+                class="transform-btn"
+                [class.active]="selectedTransformation()?.id === trans.id"
+                (click)="selectForm(trans)"
+              >
+                <img [src]="trans.image" [alt]="trans.name" />
+                <span>{{ trans.name }}</span>
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      @if (char.originPlanet) {
+        <div class="bento-module planet-card">
+          <img [src]="char.originPlanet.image" [alt]="char.originPlanet.name" class="planet-img" />
+          <div class="planet-info">
+            <div class="planet-header">
+              <h3>[03] Origen: {{ char.originPlanet.name }}</h3>
+              <span class="planet-status" [class.destroyed]="char.originPlanet.isDestroyed">
+                {{ char.originPlanet.isDestroyed ? 'Destruido' : 'Activo' }}
+              </span>
+            </div>
+            <p>{{ char.originPlanet.description }}</p>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+}

@@ -1,59 +1,45 @@
-# DragonBall
+# DragonBall PWA
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.1.7.
+Aplicación Web Progresiva (PWA) desarrollada en **Angular 22** que consume la API REST oficial de **Dragon Ball** (`https://dragonball-api.com/api`) para consultar personajes, filtros por raza/género/afiliación, transformaciones, planetas y trabajar sin conexión mediante Service Worker.
 
-## Development server
+## Características principales
 
-To start a local development server, run:
+- **Consumo REST de Dragon Ball API**:
+  - Catálogo paginado de personajes (`GET /characters`)
+  - Búsqueda y filtros (`name`, `race`, `gender`, `affiliation`)
+  - Vista de detalle (`GET /characters/:id`) con selector interactivo de transformaciones y planeta de origen
+  - Catálogo de planetas (`GET /planets` y `GET /planets/:id`) con modal de personajes nativos
+- **Capacidades PWA**:
+  - Manifiesto web (`public/manifest.webmanifest`) con iconos personalizados de la Esfera del Dragón de 4 estrellas (72×72 a 512×512 px)
+  - Service Worker de Angular (`ngsw-config.json`) con estrategias `prefetch`, `freshness` (API JSON) y `performance` (imágenes)
+  - Indicador en tiempo real de estado `Online` / `Offline` y banner informativo sin conexión
+  - Botón **Instalar App** integrado con `beforeinstallprompt` y aviso de nueva versión (`SwUpdate`)
 
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Scripts disponibles
 
 ```bash
-ng generate --help
+# Instalar dependencias
+npm install
+
+# Ejecutar servidor de desarrollo
+npm start
+
+# Ejecutar pruebas unitarias (Vitest)
+npm test -- --watch=false
+
+# Compilar versión de producción (incluye Service Worker)
+npm run build
 ```
 
-## Building
+## Probar la PWA en producción localmente
 
-To build the project run:
+El Service Worker de Angular solo se activa en compilaciones de producción servidas por HTTP/HTTPS:
 
 ```bash
-ng build
+npm run build
+npx http-server dist/DragonBall/browser -p 4205 -c-1
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## Documentación técnica
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+El informe técnico completo con capturas de evidencia se encuentra en [`Documentacion_Tecnica_DragonBall_PWA.pdf`](./Documentacion_Tecnica_DragonBall_PWA.pdf).

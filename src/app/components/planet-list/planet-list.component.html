@@ -1,0 +1,81 @@
+<section class="planets-header">
+  <span class="hud-kicker">CARTOGRAFÍA UNIVERSAL // SECTORES</span>
+  <h1>Planetas del Universo <span>Dragon Ball</span></h1>
+  <p>Selecciona un sector planetario para inspeccionar su estado y sus guerreros originarios.</p>
+</section>
+
+@if (errorMessage()) {
+  <div class="error-box" role="alert">
+    <span>{{ errorMessage() }}</span>
+    <button type="button" (click)="loadPlanets()">Reintentar</button>
+  </div>
+}
+
+@if (loading()) {
+  <div class="planets-loading">Escaneando sectores galácticos...</div>
+} @else {
+  <div class="planets-grid">
+    @for (planet of planets(); track planet.id) {
+      <article class="planet-card" (click)="inspectPlanet(planet)">
+        <div class="planet-cover">
+          <img [src]="planet.image" [alt]="planet.name" loading="lazy" />
+        </div>
+        <div class="planet-body">
+          <div class="planet-title-row">
+            <h2>{{ planet.name }}</h2>
+            <span class="status-pill" [class.destroyed]="planet.isDestroyed">
+              {{ planet.isDestroyed ? 'Destruido' : 'Activo' }}
+            </span>
+          </div>
+          <p>{{ planet.description }}</p>
+          <span class="view-residents">VER HABITANTES →</span>
+        </div>
+      </article>
+    }
+  </div>
+}
+
+@if (selectedPlanet(); as planet) {
+  <div class="modal-backdrop" (click)="closePlanetModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <button type="button" class="close-btn" (click)="closePlanetModal()" aria-label="Cerrar">
+        ✕
+      </button>
+      <div class="modal-head">
+        <img [src]="planet.image" [alt]="planet.name" />
+        <div>
+          <span class="status-pill" [class.destroyed]="planet.isDestroyed">
+            {{ planet.isDestroyed ? 'Destruido' : 'Activo' }}
+          </span>
+          <h2>{{ planet.name }}</h2>
+          <p>{{ planet.description }}</p>
+        </div>
+      </div>
+
+      <div class="residents-section">
+        <h3>[HABITANTES REGISTRADOS]</h3>
+        @if (detailLoading()) {
+          <p class="muted">Consultando habitantes...</p>
+        } @else if (planet.characters && planet.characters.length > 0) {
+          <div class="residents-grid">
+            @for (char of planet.characters; track char.id) {
+              <a
+                [routerLink]="['/personajes', char.id]"
+                class="resident-chip"
+                (click)="closePlanetModal()"
+              >
+                <img [src]="char.image" [alt]="char.name" />
+                <div>
+                  <strong>{{ char.name }}</strong>
+                  <span>{{ char.race }}</span>
+                </div>
+              </a>
+            }
+          </div>
+        } @else {
+          <p class="muted">No hay personajes asociados a este planeta en la API.</p>
+        }
+      </div>
+    </div>
+  </div>
+}
